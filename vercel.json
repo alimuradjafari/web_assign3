@@ -1,15 +1,25 @@
 {
-  "installCommand": "npm --prefix server install && npm --prefix client install",
-  "buildCommand": "npm --prefix client run build",
-  "outputDirectory": "client/dist",
-  "functions": {
-    "api/index.js": {
-      "maxDuration": 30
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "client": {
+      "root": "client",
+      "framework": "vite",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    },
+    "internhub-api": {
+      "root": "server",
+      "framework": "express",
+      "entrypoint": "src/vercelHandler.js",
+      "installCommand": "npm install"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/api", "destination": "/api/index" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": { "service": "internhub-api" } },
+    { "source": "/api", "destination": { "service": "internhub-api" } },
+    { "source": "/(.*)", "destination": { "service": "client" } }
   ]
 }

@@ -1,3 +1,4 @@
+import express from 'express';
 import mongoose from 'mongoose';
 import MongoStore from 'connect-mongo';
 import { createApp } from './app.js';
@@ -26,7 +27,9 @@ async function initServerlessApp() {
   return createApp({ sessionStore });
 }
 
-export default async function handler(req, res) {
+const wrapperApp = express();
+
+wrapperApp.use(async (req, res, next) => {
   try {
     if (!appPromise) {
       appPromise = initServerlessApp().catch((err) => {
@@ -35,9 +38,13 @@ export default async function handler(req, res) {
       });
     }
     const app = await appPromise;
-    return app(req, res);
+    return app(req, res, next);
   } catch (err) {
     console.error('[Serverless Init Error]', err);
-    return res.status(500).json({ error: 'API failed to initialize. Check server environment variables.' });
+    return res.status(500).json({
+      error: 'API failed to initialize. Check server environment variables.',
+    });
   }
-}
+});
+
+export default wrapperApp;
