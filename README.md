@@ -8,8 +8,9 @@ Students usually find internships through many different places: company career 
 ## Repository Stages & Links
 - **Assignment 1:** Frontend SPA baseline (retain via branch/tag/folder in GitHub)
 - **Assignment 2 (PHP/MySQL):** https://internhub.infy.click/
-- **Assignment 3 (MERN — Client):** `https://<your-deployed-client-url>` *(pending deployment)*
-- **Assignment 3 (MERN — API):** `https://<your-deployed-api-url>/api` *(pending deployment)*
+- **Assignment 3 (MERN — Client):** https://webassign3-two.vercel.app/
+- **Assignment 3 (MERN — API):** https://webassign3-two.vercel.app/api
+- **Assignment 3 (API Health):** https://webassign3-two.vercel.app/api/health
 
 ## Assigned Project Idea & Rule
 - **Idea:** InternHub — Internship Listing & Application Management Platform
@@ -90,17 +91,19 @@ cd client && npm run build
 ```
 
 ## Cloud Deployment Guide
-### Option A: Render (API) + Vercel (Client) + MongoDB Atlas (DB)
-1. **MongoDB Atlas:** Create a free M0 cluster, add a database user, allow network access (`0.0.0.0/0` for Render free tier), and copy the connection string.
-2. **Backend (Render):** Use the included `render.yaml` Blueprint (or create a Web Service with Root Directory `server`, Build `npm install`, Start `npm start`, Health Check `/api/health`). Set env vars:
-   - `NODE_ENV=production`
-   - `MONGODB_URI=<your-atlas-uri>`
-   - `SESSION_SECRET=<random-32+-char-string>`
-   - `CLIENT_ORIGIN=https://<your-vercel-app>.vercel.app`
-   Run `npm run seed` once via Render Shell (or locally pointing at Atlas URI).
-3. **Frontend (Vercel):** Import the repo, set Root Directory to `client`, set `VITE_API_URL=https://<your-render-api>.onrender.com/api`. The included `client/vercel.json` handles SPA rewrites.
+### Deployed: Vercel Services (Client + Express API) + MongoDB Atlas (DB)
+This project uses `vercel.json` (`services` mode — Beta on all Vercel plans) to deploy both the Vite React frontend (`client`) and Express REST API (`internhub-api`) on the **same origin** with **no credit card required**:
+- **`client`** (`client/`): Built with Vite (`dist/`), SPA fallback to `/index.html`.
+- **`internhub-api`** (`server/`): Express 5 serverless wrapper (`src/vercelHandler.js`) connecting to MongoDB Atlas with `connect-mongo` session persistence.
+- **Public Rewrites:** `/api` and `/api/*` → `internhub-api`; `/*` → `client`.
+- **Required Vercel Environment Variables:** `NODE_ENV=production`, `MONGODB_URI`, `SESSION_SECRET`.
+- **MongoDB Atlas:** Allow Network Access (`0.0.0.0/0` for serverless egress).
 
-> **Cross-origin cookie note:** Production cookies use `httpOnly: true`, `sameSite: 'none'`, `secure: true`, and `trust proxy = 1`, which work cleanly between HTTPS origins (`vercel.app` ↔ `onrender.com`).
+> **Same-origin cookie advantage:** Because both client and API live at `https://webassign3-two.vercel.app`, `httpOnly` + `secure` + `sameSite: 'lax'` session cookies work reliably across all browsers (including Safari and Incognito).
+
+### Alternative: Render (API) + Vercel (Client)
+1. **Backend (Render):** Use the included `render.yaml` Blueprint (Root Directory `server`, Build `npm install`, Start `npm start`, Health Check `/api/health`). Set `NODE_ENV=production`, `CROSS_ORIGIN_COOKIES=true`, `MONGODB_URI`, `SESSION_SECRET`, and `CLIENT_ORIGIN`.
+2. **Frontend (Vercel):** Set Root Directory to `client` and `VITE_API_URL=https://<your-render-api>.onrender.com/api`.
 
 ## Screenshots
 - Add screenshots of:
