@@ -28,16 +28,22 @@ export function createApp({ sessionStore } = {}) {
 
   app.use(helmet());
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) return callback(null, true);
-        const normalized = origin.replace(/\/+$/, '');
-        if (allowedOrigins.includes(normalized)) {
-          return callback(null, true);
-        }
-        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (!origin) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      let sameHost = false;
+      try {
+        sameHost = new URL(origin).host === req.headers.host;
+      } catch {
+        sameHost = false;
+      }
+      if (sameHost || allowedOrigins.includes(normalized)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
     })
   );
   app.use(express.json({ limit: '100kb' }));
